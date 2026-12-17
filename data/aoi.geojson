@@ -1,0 +1,22 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Korangi Creek",
+        "country": "Pakistan"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [67.05, 24.72],
+          [67.25, 24.72],
+          [67.25, 24.82],
+          [67.05, 24.82],
+          [67.05, 24.72]
+        ]]
+      }
+    }
+  ]
+}
