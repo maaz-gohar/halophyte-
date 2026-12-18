@@ -1,0 +1,112 @@
+{
+  "status": "demo",
+  "data_mode": "demo",
+  "note": "Synthetic time series only; not a real Korangi Creek finding.",
+  "changes": [
+    {
+      "type": "channel_narrowing",
+      "first_observed": "2026-01-01T00:00:00Z",
+      "last_observed": "2026-02-01T00:00:00Z",
+      "observations_count": 2,
+      "persistent": true,
+      "area_m2": 1700.0,
+      "confidence": 0.875,
+      "confidence_breakdown": {
+        "persistence": 1.0,
+        "image_quality": 0.8,
+        "tide_match": 0.7,
+        "area": 1.0
+      },
+      "from_scene": "demo-c1",
+      "to_scene": "demo-c2"
+    },
+    {
+      "type": "mangrove_loss",
+      "first_observed": "2026-02-15T00:00:00Z",
+      "last_observed": "2026-03-15T00:00:00Z",
+      "observations_count": 2,
+      "persistent": true,
+      "area_m2": 1000.0,
+      "confidence": 0.875,
+      "confidence_breakdown": {
+        "persistence": 1.0,
+        "image_quality": 0.8,
+        "tide_match": 0.7,
+        "area": 1.0
+      },
+      "from_scene": "demo-v1",
+      "to_scene": "demo-v2"
+    }
+  ],
+  "relationships": [
+    {
+      "channel_first_observed": "2026-01-01T00:00:00Z",
+      "vegetation_decline_first_observed": "2026-02-15T00:00:00Z",
+      "order_ok": true,
+      "distance_m": 350.0,
+      "nearby": true,
+      "support_score": 0.91,
+      "explanation": "Possible relationship: vegetation decline followed the channel change and occurred near it; this is not proof of causation."
+    }
+  ],
+  "alerts": [
+    {
+      "priority": "HIGH",
+      "status": "needs_review",
+      "confidence": 0.875,
+      "reason_text": "Persistent suspected channel change plus nearby mangrove decline that follows it.",
+      "evidence": {
+        "channel_change": {
+          "type": "channel_narrowing",
+          "first_observed": "2026-01-01T00:00:00Z",
+          "last_observed": "2026-02-01T00:00:00Z",
+          "observations_count": 2,
+          "persistent": true,
+          "area_m2": 1700.0,
+          "confidence": 0.875,
+          "confidence_breakdown": {
+            "persistence": 1.0,
+            "image_quality": 0.8,
+            "tide_match": 0.7,
+            "area": 1.0
+          },
+          "from_scene": "demo-c1",
+          "to_scene": "demo-c2"
+        },
+        "mangrove_change": {
+          "type": "mangrove_loss",
+          "first_observed": "2026-02-15T00:00:00Z",
+          "last_observed": "2026-03-15T00:00:00Z",
+          "observations_count": 2,
+          "persistent": true,
+          "area_m2": 1000.0,
+          "confidence": 0.875,
+          "confidence_breakdown": {
+            "persistence": 1.0,
+            "image_quality": 0.8,
+            "tide_match": 0.7,
+            "area": 1.0
+          },
+          "from_scene": "demo-v1",
+          "to_scene": "demo-v2"
+        },
+        "relationship": {
+          "channel_first_observed": "2026-01-01T00:00:00Z",
+          "vegetation_decline_first_observed": "2026-02-15T00:00:00Z",
+          "order_ok": true,
+          "distance_m": 350.0,
+          "nearby": true,
+          "support_score": 0.91,
+          "explanation": "Possible relationship: vegetation decline followed the channel change and occurred near it; this is not proof of causation."
+        },
+        "causal_claim": false,
+        "wording": "possible"
+      }
+    }
+  ],
+  "evaluation": {
+    "naive_two_date_false_alerts": 1,
+    "persistent_false_alerts": 1,
+    "false_alert_reduction": 0
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "runs": [
+    {
+      "status": "completed",
+      "dry_run": true,
+      "started_at": "2026-12-18T22:12:25.610138+00:00",
+      "completed_at": "2026-12-18T22:12:25.610296+00:00",
+      "inventory_exists": true,
+      "real_data_ready": false,
+      "details": {
+        "reason": "Update runner is installed; real processing requires scene exports, tide data and reference labels.",
+        "idempotent": true,
+        "resume_supported": true
+      }
+    }
+  ]
+}

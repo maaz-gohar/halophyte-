@@ -1,1 +1,10 @@
-scene_id,acquired_at_utc,tile,aoi_cloud_pct,usable,quality_score,tide_level_m,tide_source,raster_path
+year,scenes,usable,estimated_export_bytes,estimated_export_size
+2018,406,272,3464581776,3.23 GB
+2019,429,283,3604693539,3.36 GB
+2020,425,303,3859442199,3.59 GB
+2021,416,306,3897654498,3.63 GB
+2022,535,394,5018548602,4.67 GB
+2023,691,419,5336984427,4.97 GB
+2024,420,283,3604693539,3.36 GB
+2025,512,333,4241565189,3.95 GB
+2026,487,323,4114190859,3.83 GB

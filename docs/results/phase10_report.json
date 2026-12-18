@@ -1,0 +1,23 @@
+{
+  "status": "partial",
+  "mapping": {
+    "status": "unavailable",
+    "note": "No mapping accuracy is reported until held-out labels exist."
+  },
+  "channel": {
+    "status": "demo",
+    "note": "Channel figure is synthetic unless status is real."
+  },
+  "change_priority": {
+    "status": "demo",
+    "note": "No real change or alert claim is reported."
+  },
+  "limitations": [
+    "10 m Sentinel-2 resolution",
+    "Cloud and shadow uncertainty",
+    "Tide data currently unavailable",
+    "No reference labels",
+    "No processed real change series",
+    "No causal inference"
+  ]
+}

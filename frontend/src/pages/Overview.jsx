@@ -262,10 +262,13 @@ function App() {
   }
 
   const navItems = [
-    { id: 'overview', label: 'Overview', icon: 'overview', href: '#overview' },
-    { id: 'alerts', label: 'Change alerts', icon: 'alerts', href: '#alerts', count: dashboard.alerts.length },
-    { id: 'layers', label: 'Map layers', icon: 'layers', href: '#map' },
-    { id: 'methodology', label: 'Methodology', icon: 'guide', href: '#methodology' },
+    { id: 'overview', label: 'Overview', icon: 'overview', href: '/' },
+    { id: 'alerts', label: 'Change alerts', icon: 'alerts', href: '/alerts', count: dashboard.alerts.length },
+    { id: 'layers', label: 'Map layers', icon: 'layers', href: '/map' },
+    { id: 'scenes', label: 'Scene archive', icon: 'calendar', href: '/scenes' },
+    { id: 'methodology', label: 'Methodology', icon: 'guide', href: '/methodology' },
+    { id: 'export', label: 'Export', icon: 'download', href: '/export' },
+    { id: 'about', label: 'About', icon: 'guide', href: '/about' },
   ]
 
   return (

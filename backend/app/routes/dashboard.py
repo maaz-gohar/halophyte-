@@ -62,14 +62,14 @@ def health():
         "status": "ok",
         "service": "halophyte-api",
         "data_mode": settings.data_mode,
-        "database": "not-configured",
+        "database": "sqlite-fallback" if settings.database_url.startswith("sqlite") else "configured",
         "last_pipeline_run": None,
     }
 
 
 @router.get("/api/dashboard")
 def dashboard():
-    return DASHBOARD
+    return {**DASHBOARD, "data_mode": settings.data_mode}
 
 
 @router.get("/api/alerts/{alert_id}")

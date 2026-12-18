@@ -1,0 +1,65 @@
+{
+  "status": "demo",
+  "samples": [
+    {
+      "name": "wide",
+      "data_status": "demo",
+      "channel_area_pixels": 1209,
+      "channel_area_m2": 120900.0,
+      "total_length_m": 820.0,
+      "mean_width_m": 139.51,
+      "connected_components": 1,
+      "segments": [
+        {
+          "segment_id": 1,
+          "node_count": 82,
+          "length_m": 820.0,
+          "mean_width_m": 139.51,
+          "connected": true,
+          "visible": true,
+          "reliable": true
+        }
+      ]
+    },
+    {
+      "name": "narrow",
+      "data_status": "demo",
+      "channel_area_pixels": 425,
+      "channel_area_m2": 42500.0,
+      "total_length_m": 830.0,
+      "mean_width_m": 59.28,
+      "connected_components": 1,
+      "segments": [
+        {
+          "segment_id": 1,
+          "node_count": 83,
+          "length_m": 830.0,
+          "mean_width_m": 59.28,
+          "connected": true,
+          "visible": true,
+          "reliable": true
+        }
+      ]
+    },
+    {
+      "name": "disconnected",
+      "data_status": "demo",
+      "channel_area_pixels": 842,
+      "channel_area_m2": 84200.0,
+      "total_length_m": 1120.0,
+      "mean_width_m": 76.79,
+      "connected_components": 1,
+      "segments": [
+        {
+          "segment_id": 1,
+          "node_count": 112,
+          "length_m": 1120.0,
+          "mean_width_m": 76.79,
+          "connected": true,
+          "visible": true,
+          "reliable": true
+        }
+      ]
+    }
+  ]
+}

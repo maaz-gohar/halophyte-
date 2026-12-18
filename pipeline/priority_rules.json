@@ -1,0 +1,5 @@
+{
+  "LOW": "Healthy mangroves and no persistent channel change.",
+  "REVIEW": "Persistent suspected channel change or single-signal change with decent confidence.",
+  "HIGH": "Persistent suspected channel change plus nearby mangrove decline that follows it."
+}

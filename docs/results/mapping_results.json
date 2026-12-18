@@ -1,0 +1,10 @@
+{
+  "status": "unavailable",
+  "reason": "No labelled reference polygons supplied",
+  "results": {},
+  "models": [
+    "threshold",
+    "random_forest"
+  ],
+  "note": "No accuracy numbers are fabricated."
+}
