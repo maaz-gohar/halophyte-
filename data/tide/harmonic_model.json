@@ -1,0 +1,99 @@
+{
+  "status": "real",
+  "source": "UHSLC JASL 147B",
+  "quality": "Fast Delivery h147b and level-1 quality metadata",
+  "time_reference": "UTC (GMT)",
+  "units": "metres above local chart datum",
+  "datum_note": "No datum shift applied between 2016 and 2018 segments.",
+  "surge": "Not modelled",
+  "epoch": "2007-01-31T10:00:00+00:00",
+  "constant": 1.8342969491298453,
+  "trend_per_hour": 2.450426843003057e-07,
+  "components": [
+    {
+      "name": "M2",
+      "period_hours": 12.4206012,
+      "cos": -0.7754298272840313,
+      "sin": 0.20713814451975762
+    },
+    {
+      "name": "S2",
+      "period_hours": 12.0,
+      "cos": -0.1201856095299525,
+      "sin": -0.288440338751349
+    },
+    {
+      "name": "K1",
+      "period_hours": 23.93447213,
+      "cos": -0.3135532858276754,
+      "sin": 0.2544702174613227
+    },
+    {
+      "name": "O1",
+      "period_hours": 25.81933871,
+      "cos": -0.20386766492468011,
+      "sin": -0.020730618725269625
+    },
+    {
+      "name": "N2",
+      "period_hours": 12.65834751,
+      "cos": -0.09022408126850598,
+      "sin": -0.17068209659014685
+    },
+    {
+      "name": "P1",
+      "period_hours": 24.06588766,
+      "cos": -0.08374783542895724,
+      "sin": -0.08313693636336598
+    },
+    {
+      "name": "K2",
+      "period_hours": 11.96723606,
+      "cos": 0.07583080735585453,
+      "sin": -0.04463201916540514
+    },
+    {
+      "name": "M4",
+      "period_hours": 6.2103006,
+      "cos": -0.00532345277358894,
+      "sin": 0.010429275747711193
+    },
+    {
+      "name": "MS4",
+      "period_hours": 6.103339,
+      "cos": -0.007620694905212132,
+      "sin": 0.0047102569671943935
+    },
+    {
+      "name": "M6",
+      "period_hours": 4.1402004,
+      "cos": -0.011052381126124613,
+      "sin": 0.008564073343294698
+    },
+    {
+      "name": "M8",
+      "period_hours": 3.1051503,
+      "cos": 0.0014232247677974427,
+      "sin": 0.00020378306497037952
+    },
+    {
+      "name": "Sa",
+      "period_hours": 8765.8128,
+      "cos": -0.01794716516128982,
+      "sin": 0.028979062534930218
+    },
+    {
+      "name": "Ssa",
+      "period_hours": 4382.9064,
+      "cos": -0.027879838797897,
+      "sin": -0.028916815835110243
+    }
+  ],
+  "held_out": {
+    "method": "chronological final 20%",
+    "baseline_rmse_m": 0.13531685321856296,
+    "with_sa_ssa_rmse_m": 0.12712759171023383,
+    "rmse_improvement_m": 0.008189261508329132,
+    "improved": true
+  }
+}

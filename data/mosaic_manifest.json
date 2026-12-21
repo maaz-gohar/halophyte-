@@ -1,0 +1,113 @@
+{
+  "status": "real",
+  "provider": "planetary-computer",
+  "date_range": [
+    "2018-01-01",
+    "2026-12-20"
+  ],
+  "cloud_limit_pct": 30.0,
+  "aoi": "data\\aoi.geojson",
+  "one_mosaic_per_acquisition_date": true,
+  "reflectance_normalized": true,
+  "band_order": [
+    "B2",
+    "B3",
+    "B4",
+    "B8",
+    "B11",
+    "B12",
+    "SCL"
+  ],
+  "exports": [
+    {
+      "status": "real",
+      "provider": "planetary-computer",
+      "acquisition_date": "2025-03-08",
+      "month": "2025-03",
+      "scene_ids": [
+        "S2C_MSIL2A_20250308T055731_R091_T41RRH_20250308T085412",
+        "S2C_MSIL2A_20250308T055731_R091_T42RTN_20250308T085412",
+        "S2C_MSIL2A_20250308T055731_R091_T42RUN_20250308T085412"
+      ],
+      "mean_scl_aoi_cloud_pct": 0.020955,
+      "mosaic_scl_aoi_cloud_pct": 0.039944,
+      "tif": "data\\raw\\monthly_mosaics\\2025-03-08_mosaic_7band.tif",
+      "band_order": [
+        "B2",
+        "B3",
+        "B4",
+        "B8",
+        "B11",
+        "B12",
+        "SCL"
+      ],
+      "crs": "EPSG:32642",
+      "width": 2038,
+      "height": 1136,
+      "dtype": "float32",
+      "size_bytes": 36097765,
+      "nodata_pct": 3.111049
+    },
+    {
+      "status": "real",
+      "provider": "planetary-computer",
+      "acquisition_date": "2025-04-02",
+      "month": "2025-04",
+      "scene_ids": [
+        "S2B_MSIL2A_20250402T055639_R091_T41RRH_20250402T075717",
+        "S2B_MSIL2A_20250402T055639_R091_T42RTN_20250402T075717",
+        "S2B_MSIL2A_20250402T055639_R091_T42RUN_20250402T075717"
+      ],
+      "mean_scl_aoi_cloud_pct": 0.022456,
+      "mosaic_scl_aoi_cloud_pct": 0.063839,
+      "tif": "data\\raw\\monthly_mosaics\\2025-04-02_mosaic_7band.tif",
+      "band_order": [
+        "B2",
+        "B3",
+        "B4",
+        "B8",
+        "B11",
+        "B12",
+        "SCL"
+      ],
+      "crs": "EPSG:32642",
+      "width": 2038,
+      "height": 1136,
+      "dtype": "float32",
+      "size_bytes": 35297060,
+      "nodata_pct": 3.111049
+    },
+    {
+      "status": "real",
+      "provider": "planetary-computer",
+      "acquisition_date": "2025-04-27",
+      "month": "2025-04",
+      "scene_ids": [
+        "S2C_MSIL2A_20250427T055701_R091_T41RRH_20250427T102514",
+        "S2C_MSIL2A_20250427T055701_R091_T42RTN_20250427T102514",
+        "S2C_MSIL2A_20250427T055701_R091_T42RUN_20250427T102514"
+      ],
+      "mean_scl_aoi_cloud_pct": 0.282688,
+      "mosaic_scl_aoi_cloud_pct": 0.441078,
+      "tif": "data\\raw\\monthly_mosaics\\2025-04-27_mosaic_7band.tif",
+      "band_order": [
+        "B2",
+        "B3",
+        "B4",
+        "B8",
+        "B11",
+        "B12",
+        "SCL"
+      ],
+      "crs": "EPSG:32642",
+      "width": 2038,
+      "height": 1136,
+      "dtype": "float32",
+      "size_bytes": 34907792,
+      "nodata_pct": 3.111049
+    }
+  ],
+  "skipped": [],
+  "monthly_mosaic_count": 3,
+  "export_count": 3
+}

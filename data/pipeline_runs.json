@@ -12,6 +12,21 @@
         "idempotent": true,
         "resume_supported": true
       }
+    },
+    {
+      "status": "stub_not_executed",
+      "dry_run": true,
+      "executable": false,
+      "stub": true,
+      "started_at": "2026-12-19T14:20:42.227480+00:00",
+      "completed_at": "2026-12-19T14:20:42.227658+00:00",
+      "inventory_exists": true,
+      "real_data_ready": false,
+      "details": {
+        "reason": "This runner is a stub. It does not acquire scenes, export rasters, fit tide models, or train/change-detect.",
+        "idempotent": true,
+        "resume_supported": false
+      }
     }
   ]
 }
