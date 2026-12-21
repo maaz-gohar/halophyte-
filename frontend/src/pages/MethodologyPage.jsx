@@ -1,4 +1,8 @@
+import { useApi } from '../api/client.js'
+import { ErrorState, Skeleton } from '../components/UI.jsx'
+
 export default function MethodologyPage() {
+  const evaluation = useApi('/api/evaluation')
   return (
     <div className="standalone-page">
       <header className="standalone-heading">
@@ -9,6 +13,18 @@ export default function MethodologyPage() {
         </div>
         <span className="data-badge">DOCUMENTED LIMITATIONS</span>
       </header>
+      {evaluation.loading && <Skeleton height={180} />}
+      {evaluation.error && <ErrorState error={evaluation.error} retry={evaluation.retry} />}
+      {!evaluation.loading && !evaluation.error && <section className="content-grid">
+        {Object.entries(evaluation.data || {}).map(([name, section]) => (
+          <article className="content-card" key={name}>
+            <h2>{name.replaceAll('_', ' ')}</h2>
+            {section.available ? (
+              <><p>Generated: {section.generated_at || 'Unavailable'}</p><pre>{JSON.stringify(section.data, null, 2)}</pre></>
+            ) : <p>Not available yet.</p>}
+          </article>
+        ))}
+      </section>}
       <section className="content-grid">
         <article className="content-card">
           <h2>Imagery</h2>
@@ -20,7 +36,7 @@ export default function MethodologyPage() {
         </article>
         <article className="content-card">
           <h2>Channel visibility</h2>
-          <p>Channels narrower than about two pixels (20 m) are not reliably visible and are excluded from reliable segment summaries.</p>
+          <p>Channel visibility depends on image resolution, tide state and classification quality.</p>
         </article>
         <article className="content-card">
           <h2>Change interpretation</h2>
@@ -28,7 +44,7 @@ export default function MethodologyPage() {
         </article>
       </section>
       <div className="method-note standalone-note">
-        <strong>Decision support, not confirmed diagnosis</strong>
+        <strong>Decision support, not a verified diagnosis</strong>
         <p>Halophyte does not confirm blockages or prove that one change caused another. Field verification is required.</p>
       </div>
     </div>

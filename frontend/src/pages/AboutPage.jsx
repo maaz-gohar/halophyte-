@@ -20,7 +20,7 @@ export default function AboutPage() {
         </article>
         <article className="content-card">
           <h2>Interpretation</h2>
-          <p>Alerts are possible relationships or suspected changes, not confirmed damage or causal findings.</p>
+          <p>Alerts describe possible relationships or suspected changes, not verified damage or causal findings.</p>
         </article>
       </section>
     </div>

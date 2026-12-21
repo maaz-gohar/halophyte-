@@ -1,5 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+import os
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 
 try:
     from app.config import settings
@@ -19,20 +22,19 @@ app.add_middleware(
     allow_origins=settings.cors_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST", "PATCH"],
-    allow_headers=["*"],
+    allow_headers=["Content-Type", "X-API-Key"],
 )
 app.include_router(api_router)
 
-# The legacy upload implementation remains available while its band handling
-# is replaced in a later pipeline phase.
-try:
-    try:
-        from app.legacy_main import app as legacy_app
-    except ModuleNotFoundError:
-        from backend.app.legacy_main import app as legacy_app
+processed_root = Path(__file__).resolve().parents[2] / "data" / "processed"
+processed_root.mkdir(parents=True, exist_ok=True)
+app.mount("/static", StaticFiles(directory=str(processed_root.parent)), name="static")
 
-    for route in legacy_app.router.routes:
-        if getattr(route, "path", "").startswith("/api/analysis"):
-            app.router.routes.append(route)
-except Exception:
-    pass
+try:
+    from app.db import init_db
+except ModuleNotFoundError:
+    from backend.app.db import init_db
+
+@app.on_event("startup")
+def startup_database():
+    init_db()

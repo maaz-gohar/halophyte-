@@ -642,6 +642,7 @@ def main() -> None:
             record["acquisition_date"]: record
             for record in previous.get("exports", [])
             if record.get("status") == "real"
+            and Path(record.get("tif", "")).exists()
         }
         skipped = previous.get("skipped", [])
 

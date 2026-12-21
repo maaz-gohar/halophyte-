@@ -17,6 +17,9 @@ jobs:
       - run: python -m pip install --upgrade pip
       - run: pip install -r backend/requirements.txt
       - run: pytest -q backend/tests
+        env:
+          APP_ENV: test
+          READ_ONLY: "true"
       - uses: actions/setup-node@v4
         with:
           node-version: "20"

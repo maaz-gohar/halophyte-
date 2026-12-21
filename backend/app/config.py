@@ -20,9 +20,19 @@ class Settings:
             ).split(",")
             if origin.strip()
         ]
-        self.database_url = os.getenv("DATABASE_URL", "sqlite:///./halophyte.db")
+        self.app_env = os.getenv("APP_ENV", "development").strip().lower()
+        self.database_url = os.getenv("DATABASE_URL")
+        if self.app_env != "test" and not self.database_url:
+            raise RuntimeError(
+                "DATABASE_URL is required unless APP_ENV=test. "
+                "Set the Supabase PostgreSQL Session pooler URL."
+            )
+        if self.app_env == "test" and not self.database_url:
+            self.database_url = "sqlite:///./halophyte-test.db"
         self.max_upload_mb = int(os.getenv("MAX_UPLOAD_MB", "50"))
-        self.data_mode = os.getenv("DATA_MODE", "demo")
+        self.read_only = as_bool(os.getenv("READ_ONLY"), True)
+        self.admin_api_key = os.getenv("ADMIN_API_KEY")
+        self.demo_seed = as_bool(os.getenv("DEMO_SEED"), False)
         self.supabase_url = os.getenv("SUPABASE_URL")
         self.supabase_publishable_key = os.getenv("SUPABASE_PUBLISHABLE_KEY")
 

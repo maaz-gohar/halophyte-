@@ -95,6 +95,10 @@ def main() -> int:
                     """
                 )
                 tables = [row[0] for row in cursor.fetchall()]
+                counts = {}
+                for table in tables:
+                    cursor.execute(f'Select COUNT(*) FROM "{table}"')
+                    counts[table] = cursor.fetchone()[0]
 
         print("Database connection: OK")
         print(f"PostGIS version: {postgis_version}")
@@ -103,6 +107,9 @@ def main() -> int:
         print("Public tables:")
         for table in tables:
             print(f"  - {table}")
+        print("Table row counts:")
+        for table, count in counts.items():
+            print(f"  - {table}: {count}")
         return 0
     except Exception as exc:
         print(f"Database check failed: {exc}", file=sys.stderr)

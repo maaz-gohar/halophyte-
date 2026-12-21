@@ -1,10 +1,219 @@
 {
-  "status": "unavailable",
-  "reason": "No labelled reference polygons supplied",
-  "results": {},
-  "models": [
-    "threshold",
-    "random_forest"
-  ],
-  "note": "No accuracy numbers are fabricated."
+  "status": "real",
+  "generated_at": null,
+  "label_validation": {
+    "label_count": 512,
+    "rejected": {
+      "outside_raster": 1
+    },
+    "class_counts": {
+      "mangrove": 103,
+      "built_up": 121,
+      "mudflat_bare": 101,
+      "other_vegetation": 53,
+      "water": 134
+    },
+    "block_size_degrees": 0.02,
+    "block_counts": {
+      "mangrove": 14,
+      "water": 17,
+      "mudflat_bare": 15,
+      "other_vegetation": 11,
+      "built_up": 13
+    },
+    "split_counts": {
+      "validation": 82,
+      "train": 372,
+      "test": 58
+    },
+    "weak_classes": [
+      "mudflat_bare"
+    ]
+  },
+  "threshold_baseline_mangrove": {
+    "precision": 0.491773,
+    "recall": 0.934028,
+    "f1": 0.644311,
+    "iou": 0.475265,
+    "confusion_matrix": [
+      [
+        550,
+        278
+      ],
+      [
+        19,
+        269
+      ]
+    ]
+  },
+  "random_forest": {
+    "features": [
+      "B2",
+      "B3",
+      "B4",
+      "B8",
+      "B11",
+      "B12",
+      "NDVI",
+      "NDWI",
+      "MNDWI",
+      "B2_3x3_mean",
+      "B3_3x3_mean",
+      "B4_3x3_mean",
+      "B8_3x3_mean",
+      "B11_3x3_mean",
+      "B12_3x3_mean",
+      "NDVI_3x3_mean",
+      "NDWI_3x3_mean",
+      "MNDWI_3x3_mean"
+    ],
+    "parameters": {
+      "n_estimators": 300,
+      "class_weight": "balanced",
+      "random_state": 42
+    },
+    "test_blocks_only": true,
+    "per_class": {
+      "mangrove": {
+        "precision": 0.776471,
+        "recall": 0.916667,
+        "f1": 0.840764,
+        "iou": 0.725275,
+        "support": 288,
+        "weak": false
+      },
+      "water": {
+        "precision": 1.0,
+        "recall": 0.725926,
+        "f1": 0.841202,
+        "iou": 0.725926,
+        "support": 135,
+        "weak": false
+      },
+      "mudflat_bare": {
+        "precision": 0.3,
+        "recall": 0.931034,
+        "f1": 0.453782,
+        "iou": 0.293478,
+        "support": 58,
+        "weak": true
+      },
+      "other_vegetation": {
+        "precision": 0.865169,
+        "recall": 0.421918,
+        "f1": 0.567219,
+        "iou": 0.395887,
+        "support": 365,
+        "weak": false
+      },
+      "built_up": {
+        "precision": 0.840625,
+        "recall": 0.996296,
+        "f1": 0.911864,
+        "iou": 0.838006,
+        "support": 270,
+        "weak": false
+      }
+    },
+    "confusion_matrix": [
+      [
+        264,
+        0,
+        0,
+        24,
+        0
+      ],
+      [
+        0,
+        98,
+        37,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        54,
+        0,
+        3
+      ],
+      [
+        75,
+        0,
+        88,
+        154,
+        48
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        269
+      ]
+    ],
+    "confusion_matrix_labels": [
+      "mangrove",
+      "water",
+      "mudflat_bare",
+      "other_vegetation",
+      "built_up"
+    ]
+  },
+  "products": {
+    "2025-03-08": {
+      "mangrove_area_ha": 4230.047212,
+      "water_area_ha": 5853.511396,
+      "aoi_cloud_pct": 0.052426,
+      "nodata_pct": 0.052426,
+      "quality_score": 99.895147,
+      "bounds": [
+        67.04843733274723,
+        24.717533031143134,
+        67.2514012210627,
+        24.82247457810748
+      ],
+      "tide": {
+        "tide_level_m": 0.7835,
+        "tide_source": "uhslc_harmonic_fit",
+        "tide_status": "astronomical_prediction"
+      }
+    },
+    "2025-04-02": {
+      "mangrove_area_ha": 2880.200475,
+      "water_area_ha": 6465.836695,
+      "aoi_cloud_pct": 0.063839,
+      "nodata_pct": 0.063839,
+      "quality_score": 99.872322,
+      "bounds": [
+        67.04843733274723,
+        24.717533031143134,
+        67.2514012210627,
+        24.82247457810748
+      ],
+      "tide": {
+        "tide_level_m": 2.3253,
+        "tide_source": "uhslc_harmonic_fit",
+        "tide_status": "astronomical_prediction"
+      }
+    },
+    "2025-04-27": {
+      "mangrove_area_ha": 1739.150492,
+      "water_area_ha": 117.504364,
+      "aoi_cloud_pct": 0.603528,
+      "nodata_pct": 0.603528,
+      "quality_score": 98.792943,
+      "bounds": [
+        67.04843733274723,
+        24.717533031143134,
+        67.2514012210627,
+        24.82247457810748
+      ],
+      "tide": {
+        "tide_level_m": 3.125,
+        "tide_source": "uhslc_harmonic_fit",
+        "tide_status": "astronomical_prediction"
+      }
+    }
+  }
 }

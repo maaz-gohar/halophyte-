@@ -1,83 +1,90 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Query
+from pathlib import Path
+import json
 
 try:
-    from app.config import settings
+    from app.db import query
 except ModuleNotFoundError:
-    from backend.app.config import settings
+    from backend.app.db import query
 
 router = APIRouter()
+ROOT = Path(__file__).resolve().parents[3]
 
-DASHBOARD = {
-    "metrics": {
-        "mangroveCover": {"value": "184.6", "change": "No verified baseline comparison"},
-        "channelSegments": {"value": "27", "change": "Visible segments in sample"},
-        "needsReview": {"value": "2", "change": "Illustrative flags only"},
-        "latestImage": {
-            "quality": "Usable sample",
-            "date": "Apr 25, 2026",
-            "note": "cloud-free demo",
-            "score": 82,
-        },
-    },
-    "trend": {
-        "labels": ["Jan 15", "Feb 01", "Feb 20", "Mar 08", "Mar 25", "Apr 10", "Apr 25"],
-        "values": [185.3, 185.1, 185.0, 184.9, 184.8, 184.7, 184.6],
-    },
-    "comparison": {
-        "mangrove": "Sample estimate",
-        "channels": "Visible in sample",
-        "flags": "2 illustrative",
-    },
-    "alerts": [
-        {
-            "id": "alert-01",
-            "location": "Korangi Creek · East bank",
-            "coordinates": "24.7821° N, 67.1864° E",
-            "observation": "Possible channel narrowing",
-            "evidence": "Persistent in sample comparison",
-            "firstObserved": "Feb 20, 2026",
-            "nearbyChange": "Apr 25, 2026",
-            "priority": "Review",
-            "status": "Needs review",
-            "confidence": 68,
-            "description": "A visible channel feature differs between illustrative dates. Tide conditions and image detail have not been independently verified.",
-        },
-        {
-            "id": "alert-02",
-            "location": "Korangi Creek · South inlet",
-            "coordinates": "24.7498° N, 67.2012° E",
-            "observation": "Possible vegetation change",
-            "evidence": "Single-date sample flag",
-            "firstObserved": "Apr 10, 2026",
-            "nearbyChange": "Not confirmed",
-            "priority": "Low",
-            "status": "Unconfirmed",
-            "confidence": 54,
-            "description": "A small vegetation difference appears in the sample layer. Additional usable images or on-site evidence would be needed to assess it.",
-        },
-    ],
-}
+
+def determine_data_mode(rows):
+    if not rows:
+        return "empty"
+    if all(row.get("is_demo") in (True, 1) for row in rows):
+        return "demo"
+    return "processed"
 
 
 @router.get("/api/health")
 def health():
+    try:
+        run = query("SELECT * FROM pipeline_runs ORDER BY started_at DESC LIMIT 1")
+        db_connected = True
+    except Exception:
+        run = []
+        db_connected = False
+    rows = query("SELECT is_demo FROM scenes") if db_connected else []
+    postgis = False
+    if db_connected:
+        try:
+            query("SELECT PostGIS_Version()")
+            postgis = True
+        except Exception:
+            postgis = False
+    last = run[0] if run else None
     return {
         "status": "ok",
-        "service": "halophyte-api",
-        "data_mode": settings.data_mode,
-        "database": "sqlite-fallback" if settings.database_url.startswith("sqlite") else "configured",
-        "last_pipeline_run": None,
+        "data_mode": determine_data_mode(rows),
+        "db": {"connected": db_connected, "postgis": postgis},
+        "last_pipeline_run": last,
+        "version": "0.2.0",
     }
 
 
 @router.get("/api/dashboard")
-def dashboard():
-    return {**DASHBOARD, "data_mode": settings.data_mode}
-
-
-@router.get("/api/alerts/{alert_id}")
-def alert_detail(alert_id: str):
-    for alert in DASHBOARD["alerts"]:
-        if alert["id"] == alert_id:
-            return alert
-    raise HTTPException(status_code=404, detail="Alert not found")
+def dashboard(from_: str = Query(None, alias="from"), to: str = Query(None)):
+    scene_db_rows = query("SELECT is_demo FROM scenes")
+    scene_rows = query(
+        "SELECT sp.*, s.acquired_at_utc, s.usable, s.quality_score, s.tide_level_m, s.is_demo "
+        "FROM scene_products sp LEFT JOIN scenes s ON s.scene_id=sp.scene_id "
+        "ORDER BY sp.date_utc"
+    )
+    alert_rows = query("SELECT * FROM alerts")
+    high = sum(r["priority"] == "HIGH" for r in alert_rows)
+    review = sum(r["priority"] == "REVIEW" for r in alert_rows)
+    low = sum(r["priority"] == "LOW" for r in alert_rows)
+    needs_review = sum(r["status"] == "needs_review" for r in alert_rows)
+    latest = scene_rows[-1] if scene_rows else None
+    trend = [
+        {
+            "date": r.get("date_utc") or r.get("acquired_at_utc"),
+            "mangrove_area_ha": r.get("mangrove_area_ha"),
+            "quality_score": r.get("quality_score"),
+            "tide_level_m": r.get("tide_level_m"),
+            "usable": bool(r.get("usable", 1)),
+        }
+        for r in scene_rows
+    ]
+    mode = determine_data_mode(scene_db_rows + scene_rows + alert_rows)
+    return {
+        "data_mode": mode,
+        "as_of": latest.get("date_utc") if latest else None,
+        "mangrove": {
+            "area_ha": latest.get("mangrove_area_ha") if latest else None,
+            "delta_ha": None,
+            "delta_days": None,
+            "quality": latest.get("quality_score") if latest else None,
+        },
+        "channels": {
+            "reference_segments": None,
+            "mean_width_m": latest.get("mean_width_m") if latest else None,
+            "disconnected_segments": None,
+        },
+        "alerts": {"high": high, "review": review, "low": low, "needs_review": needs_review},
+        "trend": trend,
+        "limitations": [] if scene_rows else ["No processed scene products are available."],
+    }

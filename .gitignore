@@ -64,3 +64,4 @@ archive/
 .coverage
 *.coverage
 .cache/
+*.db

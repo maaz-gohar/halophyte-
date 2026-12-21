@@ -15,6 +15,12 @@ CREATE TABLE IF NOT EXISTS scenes (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+ALTER TABLE scenes ADD COLUMN IF NOT EXISTS scl_aoi_cloud_pct DOUBLE PRECISION;
+ALTER TABLE scenes ADD COLUMN IF NOT EXISTS nodata_pct DOUBLE PRECISION;
+ALTER TABLE scenes ADD COLUMN IF NOT EXISTS tide_status TEXT;
+ALTER TABLE scenes ADD COLUMN IF NOT EXISTS processed BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE scenes ADD COLUMN IF NOT EXISTS is_demo BOOLEAN NOT NULL DEFAULT FALSE;
+
 CREATE TABLE IF NOT EXISTS mangrove_maps (
     id UUID PRIMARY KEY,
     scene_id UUID NOT NULL REFERENCES scenes(id) ON DELETE CASCADE,
@@ -59,6 +65,7 @@ CREATE TABLE IF NOT EXISTS changes (
     persistent BOOLEAN NOT NULL DEFAULT FALSE,
     confidence DOUBLE PRECISION,
     confidence_breakdown JSONB,
+    is_demo BOOLEAN NOT NULL DEFAULT FALSE,
     from_scene UUID REFERENCES scenes(id),
     to_scene UUID REFERENCES scenes(id),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -74,6 +81,7 @@ CREATE TABLE IF NOT EXISTS relationships (
     distance_m DOUBLE PRECISION,
     support_score DOUBLE PRECISION,
     explanation TEXT,
+    is_demo BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -87,6 +95,7 @@ CREATE TABLE IF NOT EXISTS alerts (
     confidence DOUBLE PRECISION,
     reason_text TEXT,
     evidence JSONB,
+    is_demo BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -116,7 +125,28 @@ CREATE TABLE IF NOT EXISTS pipeline_runs (
     details JSONB
 );
 
+CREATE TABLE IF NOT EXISTS scene_products (
+    id UUID PRIMARY KEY,
+    scene_id TEXT NOT NULL UNIQUE,
+    date_utc TIMESTAMPTZ,
+    mangrove_area_ha DOUBLE PRECISION,
+    water_area_ha DOUBLE PRECISION,
+    channel_total_length_m DOUBLE PRECISION,
+    mean_width_m DOUBLE PRECISION,
+    connected_components INTEGER,
+    quality_score DOUBLE PRECISION,
+    overlay_urls JSONB,
+    bounds JSONB,
+    model_version TEXT,
+    is_demo BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS schema_migrations (
     filename TEXT PRIMARY KEY,
     applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE alerts ADD COLUMN IF NOT EXISTS is_demo BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE changes ADD COLUMN IF NOT EXISTS is_demo BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE relationships ADD COLUMN IF NOT EXISTS is_demo BOOLEAN NOT NULL DEFAULT FALSE;

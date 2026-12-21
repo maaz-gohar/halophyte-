@@ -1,29 +1,30 @@
 # Deployment
 
-## Backend
+## Supabase
 
-Deploy `backend/` with Render using `render.yaml`. Set:
+1. Create or resume the project.
+2. Open SQL editor and enable PostGIS: `create extension if not exists postgis;`
+3. Apply `backend/migrations/001_base_schema.sql`.
+4. In Supabase Database settings, copy the Session pooler PostgreSQL URL.
+5. Store it only in Render `DATABASE_URL`; never commit it.
+6. If the project pauses, resume it before health checks or migrations.
 
-- `CORS_ORIGINS` to the frontend origin
-- `DATABASE_URL` to the Supabase/PostgreSQL connection string
-- `DATA_MODE=demo` until real pipeline records exist
+## Render backend
 
-Start command:
+The repository includes `render.yaml`.
 
-```text
-cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
-```
+- Build: `pip install -r backend/requirements.txt`
+- Start: `cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- Health: `/api/health`
+- Set `CORS_ORIGINS` to the exact Vercel frontend origin.
+- Set a strong `ADMIN_API_KEY`.
+- Keep `READ_ONLY=true`; set it false only for intentional local writes.
+- Free-tier Render services sleep after inactivity. A paid instance or external uptime monitor can keep them warm.
 
-Health check: `/api/health`.
+## Vercel frontend
 
-## Frontend
+Set `VITE_API_BASE_URL` to the public Render backend origin, for example
+`https://halophyte-api.onrender.com`.
 
-Deploy `frontend/` on Vercel. Replace `REPLACE_WITH_API_HOST` in
-`frontend/vercel.json` with the public API host. Keep `/api` rewrites for
-same-origin browser requests.
-
-## Database
-
-Run `backend/migrations/001_base_schema.sql` in the PostgreSQL/PostGIS database.
-Do not enable `DATA_MODE=processed` until scene, change and alert records are
-actually backed by pipeline output.
+In Vercel project settings, add the variable for Production and Preview.
+`frontend/vercel.json` provides the SPA fallback.
