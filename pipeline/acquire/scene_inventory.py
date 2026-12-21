@@ -6,9 +6,11 @@ from abc import ABC, abstractmethod
 from datetime import date
 from pathlib import Path
 from typing import Iterable
+import planetary_computer
 
 from pystac_client import Client
 from shapely.geometry import shape
+from pipeline.acquire.cloud import compute_scl_aoi_cloud_pct, scene_intersects_aoi
 
 
 DEFAULT_AOI = Path("data/aoi.geojson")
@@ -39,7 +41,12 @@ class PlanetaryComputerProvider(ImageryProvider):
         records = []
         for item in search.items():
             properties = item.properties or {}
-            cloud_cover = properties.get("eo:cloud_cover")
+            tile_cloud_cover = properties.get("eo:cloud_cover")
+            signed_item = planetary_computer.sign(item)
+            scl_aoi_cloud_pct = compute_scl_aoi_cloud_pct(
+                signed_item,
+                geometry,
+            )
             asset_keys = set(item.assets)
             asset_names = {
                 key: {
@@ -51,9 +58,17 @@ class PlanetaryComputerProvider(ImageryProvider):
             }
             missing_assets = [name for name in REQUIRED_ASSETS if name not in asset_keys]
             usable = (
-                cloud_cover is not None
-                and float(cloud_cover) <= cloud_limit_pct
+                tile_cloud_cover is not None
+                and float(tile_cloud_cover) <= cloud_limit_pct
                 and not missing_assets
+                and scene_intersects_aoi(item, geometry)
+                and (
+                    scl_aoi_cloud_pct is not None
+                    and scl_aoi_cloud_pct <= cloud_limit_pct
+                )
+            )
+            tile_cloud_pct = (
+                float(tile_cloud_cover) if tile_cloud_cover is not None else None
             )
             acquired = properties.get("datetime") or item.datetime.isoformat() if item.datetime else ""
 
@@ -61,11 +76,12 @@ class PlanetaryComputerProvider(ImageryProvider):
                 "scene_id": item.id,
                 "acquired_at_utc": acquired,
                 "year": int(acquired[:4]),
-                "aoi_cloud_pct": float(cloud_cover) if cloud_cover is not None else None,
+                "tile_cloud_pct": tile_cloud_pct,
+                "scl_aoi_cloud_pct": scl_aoi_cloud_pct,
                 "usable": usable,
                 "missing_assets": missing_assets,
-                "aoi_intersects": True,
                 "data_status": "real",
+                "cloud_pct_source": "eo:cloud_cover",
                 "asset_names": asset_names,
             })
         return records

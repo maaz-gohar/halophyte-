@@ -21,6 +21,33 @@ class TideProvider(ABC):
         pass
 
 
+class HarmonicTideProvider(TideProvider):
+    def __init__(self, model_path: str | Path) -> None:
+        self.model_path = Path(model_path)
+        if not self.model_path.exists():
+            raise FileNotFoundError(self.model_path)
+        self.model = json.loads(self.model_path.read_text(encoding="utf-8"))
+
+    def tide_level(self, acquired_at_utc: str) -> dict:
+        target = parse_utc(acquired_at_utc)
+        epoch = datetime.fromisoformat(
+            self.model["epoch"].replace("Z", "+00:00")
+        )
+        hours = (target - epoch).total_seconds() / 3600.0
+        level = float(self.model["constant"])
+        level += float(self.model.get("trend_per_hour", 0.0)) * hours
+        for component in self.model["components"]:
+            omega = 2.0 * 3.141592653589793 / float(component["period_hours"])
+            angle = omega * hours
+            level += float(component["cos"]) * __import__("math").cos(angle)
+            level += float(component["sin"]) * __import__("math").sin(angle)
+        return {
+            "tide_level_m": round(level, 4),
+            "tide_source": "uhslc_harmonic_fit",
+            "tide_status": "astronomical_prediction",
+        }
+
+
 class ManualCsvTideProvider(TideProvider):
     def __init__(self, csv_path: str | Path) -> None:
         self.csv_path = Path(csv_path)

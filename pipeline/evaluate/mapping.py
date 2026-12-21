@@ -27,6 +27,12 @@ def spectral_indices(raster_path: str | Path) -> dict[str, np.ndarray]:
         missing = [band for band in ("B2", "B3", "B4", "B8", "B11", "B12", "SCL") if band not in index]
         if missing:
             raise ValueError(f"Missing required bands: {missing}")
+        tags = source.tags()
+        if tags.get("reflectance_normalized") != "true":
+            raise ValueError(
+                "Reflectance is not normalized. Re-export or normalize L2A bands "
+                "before computing spectral indices."
+            )
         blue = source.read(index["B2"] + 1).astype(np.float32)
         green = source.read(index["B3"] + 1).astype(np.float32)
         red = source.read(index["B4"] + 1).astype(np.float32)

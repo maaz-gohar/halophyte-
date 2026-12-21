@@ -1,4 +1,5 @@
 from pipeline.tide.providers import (
+    HarmonicTideProvider,
     ManualCsvTideProvider,
     PyTmdTideProvider,
     TideProvider,
@@ -7,6 +8,7 @@ from pipeline.tide.providers import (
 from pipeline.tide.pairing import tide_match_pairs
 
 __all__ = [
+    "HarmonicTideProvider",
     "ManualCsvTideProvider",
     "PyTmdTideProvider",
     "TideProvider",

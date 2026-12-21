@@ -5,6 +5,7 @@ from pathlib import Path
 
 from pipeline.tide.pairing import tide_match_pairs
 from pipeline.tide.providers import (
+    HarmonicTideProvider,
     ManualCsvTideProvider,
     PyTmdTideProvider,
     WebTideProvider,
@@ -18,6 +19,8 @@ def get_provider(name: str, manual_csv: Path, latitude: float, longitude: float)
         return PyTmdTideProvider()
     if name == "web":
         return WebTideProvider(latitude, longitude)
+    if name == "harmonic":
+        return HarmonicTideProvider(Path("data/tide/harmonic_model.json"))
     raise ValueError(f"Unknown tide provider: {name}")
 
 
@@ -33,7 +36,7 @@ def load_scenes(path: Path) -> list[dict]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Attach tide levels to inventoried scenes")
-    parser.add_argument("--provider", choices=("manual", "pytmd", "web"), default="manual")
+    parser.add_argument("--provider", choices=("manual", "pytmd", "web", "harmonic"), default="manual")
     parser.add_argument("--manual-csv", type=Path, default=Path("data/tide/manual.csv"))
     parser.add_argument("--inventory", type=Path, default=Path("data/scene_inventory.json"))
     parser.add_argument("--inventory-output", type=Path, default=Path("data/scene_inventory.json"))
@@ -64,6 +67,16 @@ def main() -> None:
                 "tide_source": "not_usable",
                 "tide_status": "not_usable",
             })
+        try:
+            month = int(record["acquired_at_utc"][5:7])
+        except (KeyError, TypeError, ValueError):
+            month = None
+        record["possible_weather_surge"] = bool(month == 6 or month in (9, 10, 11))
+        record["tide_warning"] = (
+            "possible weather surge; predicted tide is astronomical only"
+            if record["possible_weather_surge"]
+            else None
+        )
         enriched.append(record)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -74,10 +87,12 @@ def main() -> None:
                 "scene_id",
                 "acquired_at_utc",
                 "usable",
-                "aoi_cloud_pct",
+                "tile_cloud_pct",
                 "tide_level_m",
                 "tide_source",
                 "tide_status",
+                "possible_weather_surge",
+                "tide_warning",
             ],
         )
         writer.writeheader()

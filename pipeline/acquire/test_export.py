@@ -12,6 +12,7 @@ from pystac_client import Client
 from rasterio.transform import from_bounds
 from rasterio.warp import reproject, Resampling, transform_bounds
 from shapely.geometry import shape
+from pipeline.acquire.cloud import compute_scl_aoi_cloud_pct, normalize_s2_reflectance
 
 
 PLANETARY_COMPUTER_URL = "https://planetarycomputer.microsoft.com/api/stac/v1"
@@ -81,14 +82,19 @@ def stretch_rgb(rgb: np.ndarray) -> np.ndarray:
     stretched = np.zeros_like(rgb, dtype=np.uint8)
     for index in range(3):
         band = rgb[:, :, index].astype(np.float32)
-        valid = band > 0
+        valid = np.isfinite(band) & (band > 0)
         if not np.any(valid):
             continue
         lower, upper = np.percentile(band[valid], (2.0, 98.0))
         if upper <= lower:
             upper = lower + 1.0
         scaled = np.clip((band - lower) * 255.0 / (upper - lower), 0, 255)
-        stretched[:, :, index] = scaled.astype(np.uint8)
+        stretched[:, :, index][valid] = np.nan_to_num(
+            scaled[valid],
+            nan=0.0,
+            posinf=255.0,
+            neginf=0.0,
+        ).astype(np.uint8)
     return stretched
 
 
@@ -142,6 +148,12 @@ def main() -> None:
             height,
             nearest=(asset_name in ("B11", "B12", "SCL")),
         )
+        if display_name != "SCL":
+            array, _ = normalize_s2_reflectance(
+                array,
+                item.assets[asset_name],
+                item,
+            )
         arrays.append(array)
 
     profile = {
@@ -149,12 +161,12 @@ def main() -> None:
         "height": height,
         "width": width,
         "count": len(BANDS),
-        "dtype": "uint16",
+        "dtype": "float32",
         "crs": source_crs,
         "transform": dst_transform,
-        "nodata": 0,
+        "nodata": np.nan,
         "compress": "deflate",
-        "predictor": 2,
+        "predictor": 3,
     }
     with rasterio.open(tif_path, "w", **profile) as destination:
         for index, (display_name, _) in enumerate(BANDS, start=1):
@@ -165,6 +177,8 @@ def main() -> None:
             data_status="real",
             source_scene=item.id,
             band_order="B2,B3,B4,B8,B11,B12,SCL",
+            reflectance_normalized="true",
+            reflectance_units="surface_reflectance",
         )
 
     red = arrays[2]
@@ -178,7 +192,9 @@ def main() -> None:
         "provider": "planetary-computer",
         "scene_id": item.id,
         "acquired_at_utc": item.properties.get("datetime"),
-        "aoi_cloud_pct": item.properties.get("eo:cloud_cover"),
+        "tile_cloud_pct": item.properties.get("eo:cloud_cover"),
+        "cloud_pct_source": "eo:cloud_cover",
+        "scl_aoi_cloud_pct": compute_scl_aoi_cloud_pct(item, geometry),
         "date_range": [args.start, args.end],
         "tif": str(tif_path),
         "preview": str(preview_path),
@@ -187,15 +203,15 @@ def main() -> None:
         "crs": source_crs.to_string(),
         "width": width,
         "height": height,
-        "dtype": "uint16",
+        "dtype": "float32",
         "size_bytes": tif_path.stat().st_size,
-        "nodata": 0,
+        "nodata": "NaN",
     }
     report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
     print(f"Scene: {item.id}")
     print(f"Acquired: {item.properties.get('datetime')}")
-    print(f"AOI cloud %: {item.properties.get('eo:cloud_cover')}")
+    print(f"Tile eo:cloud_cover %: {item.properties.get('eo:cloud_cover')}")
     print(f"Band order: {report['band_order']}")
     print(f"CRS: {report['crs']}")
     print(f"Size: {width} x {height}")

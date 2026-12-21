@@ -12,26 +12,30 @@ def utc_now() -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Phase 9 resumable Halophyte update")
+    parser = argparse.ArgumentParser(
+        description="Disabled update runner stub; it does not process real data"
+    )
     parser.add_argument("--inventory", type=Path, default=Path("data/scene_inventory.json"))
     parser.add_argument("--log", type=Path, default=Path("data/pipeline_runs.json"))
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
     started = utc_now()
-    status = "completed" if args.dry_run else "completed"
+    status = "stub_not_executed"
     inventory_exists = args.inventory.exists()
     record = {
         "status": status,
         "dry_run": args.dry_run,
+        "executable": False,
+        "stub": True,
         "started_at": started,
         "completed_at": utc_now(),
         "inventory_exists": inventory_exists,
         "real_data_ready": False,
         "details": {
-            "reason": "Update runner is installed; real processing requires scene exports, tide data and reference labels.",
+            "reason": "This runner is a stub. It does not acquire scenes, export rasters, fit tide models, or train/change-detect.",
             "idempotent": True,
-            "resume_supported": True,
+            "resume_supported": False,
         },
     }
     args.log.parent.mkdir(parents=True, exist_ok=True)
