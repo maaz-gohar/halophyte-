@@ -15,5 +15,5 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: python -m pip install -r backend/requirements.txt
-      - name: Run resumable update
+      - name: Report disabled update runner (no data processing)
         run: python -m pipeline.run_update --dry-run

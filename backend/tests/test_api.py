@@ -39,3 +39,19 @@ def test_export_csv_is_downloadable():
     response = client.get("/api/export?format=csv")
     assert response.status_code == 200
     assert "text/csv" in response.headers["content-type"]
+
+
+def test_analysis_uses_generated_geotiffs_without_uploads():
+    response = client.post(
+        "/api/analysis",
+        data={
+            "baseline_date": "2025-01-20",
+            "current_date": "2025-12-08",
+            "minimum_change_ha": "0.1",
+        },
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["data_mode"] == "experimental_local"
+    assert payload["geojson"]["properties"]["baseline_filename"].endswith(".tif")
+    assert payload["geojson"]["properties"]["current_filename"].endswith(".tif")

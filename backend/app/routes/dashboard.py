@@ -1,6 +1,9 @@
 from fastapi import APIRouter, HTTPException
 
-from app.config import settings
+try:
+    from app.config import settings
+except ModuleNotFoundError:
+    from backend.app.config import settings
 
 router = APIRouter()
 

@@ -365,24 +365,26 @@ function App() {
                 </div>
                 <p className="analysis-modal-description">
                   The MVP uses an experimental NDVI/green-vegetation heuristic and does not require trained mangrove labels.
-                  Select two spatially aligned, cloud-acceptable rasters.
+                  The generated baseline and current GeoTIFFs are used by default. You may optionally replace either file.
                 </p>
                 <div className="analysis-field-grid">
                   <label>
                     Baseline GeoTIFF
-                    <input name="baseline" type="file" accept=".tif,.tiff" required />
+                    <input name="baseline" type="file" accept=".tif,.tiff" />
+                    <small>Default: generated baseline_2025 GeoTIFF</small>
                   </label>
                   <label>
                     Current GeoTIFF
-                    <input name="current" type="file" accept=".tif,.tiff" required />
+                    <input name="current" type="file" accept=".tif,.tiff" />
+                    <small>Default: generated current_2025 GeoTIFF</small>
                   </label>
                   <label>
                     Baseline date
-                    <input name="baseline_date" type="date" defaultValue="2024-01-15" required />
+                    <input name="baseline_date" type="date" defaultValue="2025-01-20" required />
                   </label>
                   <label>
                     Current date
-                    <input name="current_date" type="date" defaultValue="2026-12-10" required />
+                    <input name="current_date" type="date" defaultValue="2025-12-08" required />
                   </label>
                   <label>
                     Minimum change area (ha)

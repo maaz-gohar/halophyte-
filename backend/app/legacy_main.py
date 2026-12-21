@@ -31,6 +31,27 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_BASELINE_GEOTIFF = ROOT / "data" / "raw" / "baseline_2025"
+DEFAULT_CURRENT_GEOTIFF = ROOT / "data" / "raw" / "current_2025"
+
+
+def default_geotiff(directory: Path) -> Path:
+    candidates = sorted(directory.glob("*_test_7band.tif"))
+    if not candidates:
+        candidates = sorted(ROOT.glob("data/raw/**/*_test_7band.tif"))
+    if not candidates:
+        candidates = sorted(ROOT.glob("data/raw/**/*_7band.tif"))
+    if not candidates:
+        fallback = ROOT / "data" / "raw" / "test_2025"
+        candidates = sorted(fallback.glob("*_test_7band.tif"))
+    if not candidates:
+        raise HTTPException(
+            status_code=409,
+            detail=f"No generated GeoTIFF found in {directory}",
+        )
+    return candidates[-1]
+
 DASHBOARD = {
     "metrics": {
         "mangroveCover": {"value": "184.6", "change": "No verified baseline comparison"},
@@ -132,9 +153,15 @@ def classify_mangrove(dataset: rasterio.io.DatasetReader) -> tuple[np.ndarray, n
     for band in bands:
         valid &= np.isfinite(band) & (band > 0)
 
-    if bands.shape[0] >= 4:
-        red = bands[3] if bands.shape[0] >= 5 else bands[0]
-        nir = bands[7] if bands.shape[0] >= 8 else bands[-1]
+    descriptions = [description or "" for description in dataset.descriptions]
+    band_index = {
+        description.upper(): index
+        for index, description in enumerate(descriptions)
+    }
+
+    if {"B4", "B8"}.issubset(band_index):
+        red = bands[band_index["B4"]]
+        nir = bands[band_index["B8"]]
         denominator = nir + red
         ndvi = np.divide(nir - red, denominator, out=np.zeros_like(nir), where=denominator != 0)
         mangrove = valid & (ndvi > 0.18) & (ndvi < 0.95)
@@ -204,10 +231,10 @@ def polygon_changes(
 
 @app.post("/api/analysis")
 async def create_analysis(
-    baseline: UploadFile = File(...),
-    current: UploadFile = File(...),
-    baseline_date: str = Form(...),
-    current_date: str = Form(...),
+    baseline: Optional[UploadFile] = None,
+    current: Optional[UploadFile] = None,
+    baseline_date: str = Form("2025-01-20"),
+    current_date: str = Form("2025-12-08"),
     minimum_change_ha: float = Form(0.1),
 ):
     if minimum_change_ha <= 0:
@@ -220,8 +247,16 @@ async def create_analysis(
     if baseline_date_value >= current_date_value:
         raise HTTPException(status_code=400, detail="baseline_date must be earlier than current_date")
 
-    baseline_path, baseline_name = save_upload(baseline)
-    current_path, current_name = save_upload(current)
+    if baseline is not None:
+        baseline_path, baseline_name = save_upload(baseline)
+    else:
+        baseline_path = default_geotiff(DEFAULT_BASELINE_GEOTIFF)
+        baseline_name = baseline_path.name
+    if current is not None:
+        current_path, current_name = save_upload(current)
+    else:
+        current_path = default_geotiff(DEFAULT_CURRENT_GEOTIFF)
+        current_name = current_path.name
 
     try:
         with rasterio.open(baseline_path) as baseline_dataset:

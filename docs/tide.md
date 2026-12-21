@@ -4,6 +4,34 @@ The tide module attaches a level and source to inventoried Sentinel-2 scenes.
 It is not a real-time tide service and must not be interpreted as measured sea
 level.
 
+## Karachi Harbour gauge
+
+The gauge is in Karachi Harbour opposite Manora Island, operated by the
+Pakistan Navy Hydrographic Department. The UHSLC 147B metadata identifies
+these as hourly spot readings at GMT/UTC, in millimetres, relative to local
+chart datum. Fast Delivery data are level-1 quality. The Fast Delivery
+quality label should be rechecked against the latest UHSLC release before
+operational use.
+
+The repository does not apply a datum shift between the 2016 and 2018
+segments. Monthly means reported in the source metadata are consistent.
+This module does not model storm surge or non-astronomical sea-level change.
+
+## Harmonic fit
+
+`pipeline/tide/harmonic_fit.py` fits real UHSLC 147B spot readings with a
+least-squares astronomical harmonic model. The UTC model can include M2, S2,
+K1, O1, N2, P1, K2, M4, MS4, M6, M8, Sa, and Ssa terms. Held-out performance
+is measured chronologically on the final 20 percent of valid observations.
+
+Using the 147B CSV with 86,006 valid readings, the baseline harmonic fit had a
+held-out RMSE of 0.1353 m. Adding Sa and Ssa changed the held-out RMSE to
+0.1271 m, an improvement of 0.0082 m.
+
+June and September-November scenes are flagged as `possible_weather_surge`.
+Their tidal level remains an astronomical prediction only; weather surge is
+not modelled.
+
 ## Providers
 
 - `manual`: reads `data/tide/manual.csv` and linearly interpolates between

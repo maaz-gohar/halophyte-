@@ -1,8 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.config import settings
-from app.routes import api_router
+try:
+    from app.config import settings
+    from app.routes import api_router
+except ModuleNotFoundError:
+    from backend.app.config import settings
+    from backend.app.routes import api_router
 
 app = FastAPI(
     title="Halophyte API",
@@ -22,7 +26,10 @@ app.include_router(api_router)
 # The legacy upload implementation remains available while its band handling
 # is replaced in a later pipeline phase.
 try:
-    from app.legacy_main import app as legacy_app
+    try:
+        from app.legacy_main import app as legacy_app
+    except ModuleNotFoundError:
+        from backend.app.legacy_main import app as legacy_app
 
     for route in legacy_app.router.routes:
         if getattr(route, "path", "").startswith("/api/analysis"):

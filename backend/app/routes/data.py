@@ -5,7 +5,10 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import PlainTextResponse, StreamingResponse
 
-from app.config import settings
+try:
+    from app.config import settings
+except ModuleNotFoundError:
+    from backend.app.config import settings
 
 router = APIRouter()
 
@@ -117,7 +120,7 @@ def export(format: str = Query("geojson", pattern="^(geojson|csv)$")):
         output = StringIO()
         writer = csv.DictWriter(
             output,
-            fieldnames=["scene_id", "acquired_at_utc", "aoi_cloud_pct", "usable", "tide_level_m", "tide_source"],
+            fieldnames=["scene_id", "acquired_at_utc", "tile_cloud_pct", "usable", "tide_level_m", "tide_source"],
             extrasaction="ignore",
         )
         writer.writeheader()

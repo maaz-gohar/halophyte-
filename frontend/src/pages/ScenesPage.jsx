@@ -33,7 +33,7 @@ export default function ScenesPage() {
               <tr key={scene.scene_id}>
                 <td>{scene.scene_id}</td>
                 <td>{scene.acquired_at_utc}</td>
-                <td>{scene.aoi_cloud_pct == null ? '—' : `${scene.aoi_cloud_pct}%`}</td>
+                <td>{scene.tile_cloud_pct == null ? '—' : `${scene.tile_cloud_pct}%`}</td>
                 <td>{scene.usable ? 'Yes' : 'No'}</td>
                 <td>{scene.tide_level_m == null ? 'Unavailable' : `${scene.tide_level_m} m`}</td>
               </tr>
