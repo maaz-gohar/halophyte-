@@ -1,18 +1,66 @@
-**/.venv/
-**/node_modules/
-**/dist/
-data/raw/
+# Secrets
 .env
 .env.*
 !.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+service-account*.json
+credentials*.json
+
+# Python
+.venv/
+venv/
+env/
 **/__pycache__/
 *.py[cod]
 .pytest_cache/
-.coverage
-*.log
-archive/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Node
+node_modules/
+frontend/dist/
+dist/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Editor / OS / logs
 .vscode/
 .idea/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# Heavy / regenerable
+data/raw/
+data/processed/
+archive/
+*.tif
+*.tiff
+!backend/tests/fixtures/**/*.tif
+*.zip
+*.7z
+*.nc
+*.joblib
+*.pkl
+*.pt
+*.pth
+
+# QGIS temp
+*.qgz~
+*.qgs~
+*.gpkg-wal
+*.gpkg-shm
+*.gpkg-journal
+
+# Existing useful rules
+.coverage
 *.coverage
-coverage/
 .cache/
