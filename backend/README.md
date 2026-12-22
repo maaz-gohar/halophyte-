@@ -1,38 +1,32 @@
 # Halophyte API
 
-This FastAPI service is kept outside the frontend project at `D:\my-projects\halophyte-backend`.
-Its current responses are illustrative sample data, not satellite analysis or validated findings.
+The FastAPI service is the read/write boundary for Halophyte data.
 
-## Run locally
+See the repository [README](../README.md) for full project architecture,
+pipeline setup, deployment and data contracts.
 
-From this directory, create and activate a virtual environment, then install dependencies:
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
-.\.venv\Scripts\python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-The API provides:
-
-- `GET /api/health` — service status and data mode
-- `GET /api/dashboard` — dashboard metrics and sample alerts
-- `GET /api/alerts/{alert_id}` — one sample alert, or a 404 response
-- `POST /api/analysis` — compare two uploaded GeoTIFFs and return loss/gain GeoJSON
-- `GET /api/analysis/{analysis_id}/geojson` — retrieve a completed analysis
-- `/docs` — interactive local API documentation
-
-The frontend's Vite development server proxies `/api` requests to `127.0.0.1:8000`.
-
-## Supabase and PostGIS setup
-
-Set `DATABASE_URL` to the Supabase PostgreSQL Session pooler URL in `backend/.env`,
-then run:
+## Run
 
 ```powershell
-cd backend
-..\archive\halophyte-backend.original\.venv\Scripts\python.exe -m scripts.db_check
+cd D:\my-projects\halophyte-project\backend
+$env:APP_ENV="test"
+$env:DATABASE_URL="sqlite:///./halophyte-test.db"
+$env:DEMO_SEED="false"
+$env:READ_ONLY="false"
+$env:ADMIN_API_KEY="local-admin-key"
+$env:CORS_ORIGINS="http://127.0.0.1:5173,http://localhost:5173"
+py -m uvicorn app.main:app --host 127.0.0.1 --port 8002 --reload
 ```
 
-This applies pending SQL migrations, prints the PostGIS/PostgreSQL versions, and
-lists the public tables. It is safe to rerun.
+The interactive schema is at http://127.0.0.1:8002/docs.
+
+## Database
+
+Set `DATABASE_URL` to a Supabase Session pooler URL for production/PostGIS.
+SQLite is allowed only when `APP_ENV=test`.
+
+```powershell
+py -m scripts.db_check
+```
+
+Migrations live in `migrations/` and are applied by `db_check.py`.

@@ -80,6 +80,8 @@
         "f1": 0.840764,
         "iou": 0.725275,
         "support": 288,
+        "test_features": 15,
+        "test_blocks": 1,
         "weak": false
       },
       "water": {
@@ -88,6 +90,8 @@
         "f1": 0.841202,
         "iou": 0.725926,
         "support": 135,
+        "test_features": 7,
+        "test_blocks": 2,
         "weak": false
       },
       "mudflat_bare": {
@@ -96,6 +100,8 @@
         "f1": 0.453782,
         "iou": 0.293478,
         "support": 58,
+        "test_features": 3,
+        "test_blocks": 1,
         "weak": true
       },
       "other_vegetation": {
@@ -104,6 +110,8 @@
         "f1": 0.567219,
         "iou": 0.395887,
         "support": 365,
+        "test_features": 19,
+        "test_blocks": 4,
         "weak": false
       },
       "built_up": {
@@ -112,6 +120,8 @@
         "f1": 0.911864,
         "iou": 0.838006,
         "support": 270,
+        "test_features": 14,
+        "test_blocks": 1,
         "weak": false
       }
     },

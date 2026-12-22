@@ -234,6 +234,21 @@ def write_products(raster_path, date, model, output_root):
     mangrove &= clipped
     water &= clipped
 
+    from rasterio.transform import array_bounds
+    date_dir = output_root / "overlays" / date
+    date_dir.mkdir(parents=True, exist_ok=True)
+    with rasterio.open(raster_path) as src:
+        profile = src.profile.copy()
+    profile.update(dtype=rasterio.uint8, count=1, compress="deflate", nodata=0)
+    mask_dir = output_root / date
+    mask_dir.mkdir(parents=True, exist_ok=True)
+    with rasterio.open(mask_dir / "mangrove_mask.tif", "w", **profile) as dst:
+        dst.write(mangrove.astype(rasterio.uint8), 1)
+        dst.update_tags(data_status="real", class_name="mangrove")
+    with rasterio.open(mask_dir / "water_mask.tif", "w", **profile) as dst:
+        dst.write(water.astype(rasterio.uint8), 1)
+        dst.update_tags(data_status="real", class_name="water")
+
     pixel_area_ha = abs(transform.a * transform.e) / 10000
     date_dir = output_root / "overlays" / date
     date_dir.mkdir(parents=True, exist_ok=True)
@@ -336,12 +351,23 @@ def main():
 
     per_class = {}
     for index, name in enumerate(CLASSES):
+        test_features = sum(
+            feature["properties"]["class"] == name
+            for feature in splits["test"]
+        )
+        test_blocks = len({
+            block_key(feature)
+            for feature in splits["test"]
+            if feature["properties"]["class"] == name
+        })
         per_class[name] = {
             "precision": round(float(precision[index]), 6),
             "recall": round(float(recall[index]), 6),
             "f1": round(float(f1[index]), 6),
             "iou": round(float(iou[index]), 6),
             "support": int(support[index]),
+            "test_features": int(test_features),
+            "test_blocks": int(test_blocks),
             "weak": bool(support[index] < 60 or class_blocks[name] < 8),
         }
 
@@ -380,13 +406,14 @@ def main():
     markdown.append("")
     markdown.append("## Random Forest test metrics")
     markdown.append("")
-    markdown.append("| Class | Precision | Recall | F1 | IoU | Support |")
-    markdown.append("|---|---:|---:|---:|---:|---:|")
+    markdown.append("| Class | Precision | Recall | F1 | IoU | Test pixels | Test features | Test blocks |")
+    markdown.append("|---|---:|---:|---:|---:|---:|---:|---:|")
     for name in CLASSES:
         metrics = per_class[name]
         markdown.append(
             f"| {name} | {metrics['precision']:.6f} | {metrics['recall']:.6f} | "
-            f"{metrics['f1']:.6f} | {metrics['iou']:.6f} | {metrics['support']} |"
+            f"{metrics['f1']:.6f} | {metrics['iou']:.6f} | {metrics['support']} | "
+            f"{metrics['test_features']} | {metrics['test_blocks']} |"
         )
     markdown.append("")
     markdown.append("## Threshold baseline: mangrove versus non-mangrove")

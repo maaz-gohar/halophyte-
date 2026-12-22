@@ -69,6 +69,29 @@ def dashboard(from_: str = Query(None, alias="from"), to: str = Query(None)):
         }
         for r in scene_rows
     ]
+    comparison_pairs = []
+    for earlier in trend:
+        for later in trend:
+            if earlier["date"] == later["date"]:
+                continue
+            earlier_tide = earlier.get("tide_level_m")
+            later_tide = later.get("tide_level_m")
+            tide_diff = (
+                abs(float(later_tide) - float(earlier_tide))
+                if earlier_tide is not None and later_tide is not None
+                else None
+            )
+            comparison_pairs.append({
+                "from": earlier["date"],
+                "to": later["date"],
+                "tide_diff_m": round(tide_diff, 6) if tide_diff is not None else None,
+                "compatible": bool(tide_diff is not None and tide_diff <= 0.5),
+                "reason_if_not": (
+                    None if tide_diff is not None and tide_diff <= 0.5
+                    else "Tide difference exceeds 0.5 m." if tide_diff is not None
+                    else "Tide levels are unavailable."
+                ),
+            })
     mode = determine_data_mode(scene_db_rows + scene_rows + alert_rows)
     return {
         "data_mode": mode,
@@ -86,5 +109,6 @@ def dashboard(from_: str = Query(None, alias="from"), to: str = Query(None)):
         },
         "alerts": {"high": high, "review": review, "low": low, "needs_review": needs_review},
         "trend": trend,
+        "comparison_pairs": comparison_pairs,
         "limitations": [] if scene_rows else ["No processed scene products are available."],
     }

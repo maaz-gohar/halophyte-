@@ -203,21 +203,27 @@ def changes(
 @router.get("/api/compare")
 def compare(from_: str = Query(..., alias="from"), to: str = Query(...)):
     rows = query("SELECT tide_level_m, acquired_at_utc FROM scenes")
-    from_row = next((r for r in rows if r.get("acquired_at_utc") == from_), None)
-    to_row = next((r for r in rows if r.get("acquired_at_utc") == to), None)
+    from_row = next(
+        (r for r in rows if str(r.get("acquired_at_utc", "")).startswith(from_)),
+        None,
+    )
+    to_row = next(
+        (r for r in rows if str(r.get("acquired_at_utc", "")).startswith(to)),
+        None,
+    )
     tide_diff = None
     if from_row and to_row and from_row.get("tide_level_m") is not None and to_row.get("tide_level_m") is not None:
         tide_diff = to_row["tide_level_m"] - from_row["tide_level_m"]
     changes_rows = query("SELECT * FROM changes")
     fc = changes(from_=from_, to=to)
-    compatible = tide_diff is not None and abs(tide_diff) <= 0.30
+    compatible = tide_diff is not None and abs(tide_diff) <= 0.5
     return {
         "data_mode": determine_data_mode(changes_rows),
         "from": from_,
         "to": to,
         "tide_diff_m": tide_diff,
         "compatible": compatible,
-        "reason_if_not": None if compatible else "Tide levels are unavailable or differ by more than 0.30 m.",
+        "reason_if_not": None if compatible else "Tide levels are unavailable or differ by more than 0.5 m.",
         "changes": fc,
         "stats": {},
     }
