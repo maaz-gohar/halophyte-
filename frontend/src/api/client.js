@@ -50,33 +50,41 @@ export async function apiFetch(path, options = {}) {
 }
 
 export function useApi(path, options = {}) {
-  const [data, setData] = useState(options.initialData ?? null)
-  const [loading, setLoading] = useState(Boolean(path))
-  const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
+  const requestKey = path ? `${path}::${attempt}` : ''
+  const [state, setState] = useState({
+    key: '',
+    data: options.initialData ?? null,
+    error: null,
+  })
   const controller = useRef(null)
 
   useEffect(() => {
     if (!path) {
       return
     }
-    controller.current = new AbortController()
-    apiFetch(path, { signal: controller.current.signal })
-      .then(setData)
-      .catch((caught) => {
-        if (caught.name !== 'AbortError') setError(caught)
+    const activeController = new AbortController()
+    controller.current = activeController
+    apiFetch(path, { signal: activeController.signal })
+      .then((data) => {
+        if (!activeController.signal.aborted) {
+          setState({ key: requestKey, data, error: null })
+        }
       })
-      .finally(() => setLoading(false))
-    return () => controller.current?.abort()
-  }, [path, attempt])
+      .catch((caught) => {
+        if (caught.name !== 'AbortError' && !activeController.signal.aborted) {
+          setState({ key: requestKey, data: null, error: caught })
+        }
+      })
+    return () => activeController.abort()
+  }, [path, requestKey])
 
+  const settled = Boolean(path) && state.key === requestKey
   return {
-    data,
-    loading,
-    error,
+    data: path && settled ? state.data : (path ? (options.initialData ?? null) : null),
+    loading: Boolean(path) && !settled,
+    error: path && settled ? state.error : null,
     retry: () => {
-      setLoading(true)
-      setError(null)
       setAttempt((value) => value + 1)
     },
   }

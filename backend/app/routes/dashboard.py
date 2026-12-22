@@ -93,6 +93,21 @@ def dashboard(from_: str = Query(None, alias="from"), to: str = Query(None)):
                 ),
             })
     mode = determine_data_mode(scene_db_rows + scene_rows + alert_rows)
+    if not scene_rows:
+        limitations = ["No processed scene products are available."]
+    else:
+        limitations = []
+        if len(trend) >= 2 and not any(pair["compatible"] for pair in comparison_pairs):
+            limitations.append(
+                "No current scene pair is tide-compatible (all pairs differ by more than 0.5 m), so area differences are not reported as verified change."
+            )
+        if latest.get("mean_width_m") is None:
+            limitations.append(
+                "Tidal-channel measurements are provisional until a reference channel skeleton is available."
+            )
+        limitations.append(
+            "Tide heights are harmonic astronomical predictions, and satellite classifications require field verification."
+        )
     return {
         "data_mode": mode,
         "as_of": latest.get("date_utc") if latest else None,
@@ -110,5 +125,5 @@ def dashboard(from_: str = Query(None, alias="from"), to: str = Query(None)):
         "alerts": {"high": high, "review": review, "low": low, "needs_review": needs_review},
         "trend": trend,
         "comparison_pairs": comparison_pairs,
-        "limitations": [] if scene_rows else ["No processed scene products are available."],
+        "limitations": limitations,
     }

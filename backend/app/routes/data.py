@@ -1,6 +1,7 @@
 import csv
 import json
 import secrets
+import sys
 from io import BytesIO, StringIO
 from pathlib import Path
 from typing import Optional
@@ -26,6 +27,13 @@ def determine_data_mode(rows):
     if all(row.get("is_demo") in (True, 1) for row in rows):
         return "demo"
     return "processed"
+
+
+def date_key(value):
+    if value is None:
+        return ""
+    text = str(value).strip()
+    return text[:10] if len(text) >= 10 else text
 
 
 def json_value(value):
@@ -139,13 +147,14 @@ def scene_detail(scene_id: str):
 
 @router.get("/api/map/layers")
 def map_layers(date: Optional[str] = None):
-    rows = query("SELECT * FROM scene_products")
+    rows = query("SELECT * FROM scene_products ORDER BY date_utc ASC")
+    target = date_key(date)
     selected = next(
         (
             r for r in rows
-            if date and str(r.get("date_utc", "")).startswith(date)
+            if target and date_key(r.get("date_utc")) == target
         ),
-        rows[-1] if rows and not date else None,
+        rows[-1] if rows and not target else None,
     )
     if not selected:
         return {"data_mode": "empty", "date": date, "bounds": None, "layers": []}
@@ -154,10 +163,10 @@ def map_layers(date: Optional[str] = None):
     bounds = bounds_value.get("bounds") if isinstance(bounds_value, dict) else bounds_value
     layers = []
     for key, kind, label in (
-        ("mangrove", "image", "Mangrove"),
+        ("mangrove", "image", "Mangrove raster"),
         ("mangrove_geojson", "geojson", "Mangrove polygons"),
-        ("channels", "geojson", "Channels"),
-        ("changes", "geojson", "Changes"),
+        ("channels", "geojson", "Tidal channels"),
+        ("changes", "geojson", "Detected changes"),
     ):
         url = urls.get(key)
         layers.append({"id": key, "kind": kind, "label": label, "url": url, "available": bool(url)})
@@ -203,27 +212,38 @@ def changes(
 @router.get("/api/compare")
 def compare(from_: str = Query(..., alias="from"), to: str = Query(...)):
     rows = query("SELECT tide_level_m, acquired_at_utc FROM scenes")
+    from_key = date_key(from_)
+    to_key = date_key(to)
     from_row = next(
-        (r for r in rows if str(r.get("acquired_at_utc", "")).startswith(from_)),
+        (r for r in rows if from_key and date_key(r.get("acquired_at_utc")) == from_key),
         None,
     )
     to_row = next(
-        (r for r in rows if str(r.get("acquired_at_utc", "")).startswith(to)),
+        (r for r in rows if to_key and date_key(r.get("acquired_at_utc")) == to_key),
         None,
     )
     tide_diff = None
     if from_row and to_row and from_row.get("tide_level_m") is not None and to_row.get("tide_level_m") is not None:
-        tide_diff = to_row["tide_level_m"] - from_row["tide_level_m"]
+        tide_diff = round(float(to_row["tide_level_m"]) - float(from_row["tide_level_m"]), 3)
     changes_rows = query("SELECT * FROM changes")
     fc = changes(from_=from_, to=to)
     compatible = tide_diff is not None and abs(tide_diff) <= 0.5
+    if compatible:
+        reason_if_not = None
+    elif tide_diff is None:
+        reason_if_not = "Tide levels are unavailable for one or both selected dates, so area differences cannot be reliably compared."
+    else:
+        reason_if_not = (
+            f"Tide difference is {abs(tide_diff):.2f} m ({float(from_row['tide_level_m']):.2f} m vs "
+            f"{float(to_row['tide_level_m']):.2f} m), exceeding the 0.50 m comparability threshold."
+        )
     return {
         "data_mode": determine_data_mode(changes_rows),
         "from": from_,
         "to": to,
         "tide_diff_m": tide_diff,
         "compatible": compatible,
-        "reason_if_not": None if compatible else "Tide levels are unavailable or differ by more than 0.5 m.",
+        "reason_if_not": reason_if_not,
         "changes": fc,
         "stats": {},
     }
@@ -391,10 +411,15 @@ async def experimental_analysis(
             if len(content) > max_bytes:
                 raise HTTPException(status_code=413, detail="Uploaded file exceeds MAX_UPLOAD_MB")
             await upload.seek(0)
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
     try:
         from archive.legacy_backend_main import create_analysis
     except ModuleNotFoundError:
-        from backend.archive.legacy_backend_main import create_analysis
+        raise HTTPException(
+            status_code=503,
+            detail="Experimental analysis module is not available on this server.",
+        )
     return await create_analysis(
         baseline=baseline,
         current=current,

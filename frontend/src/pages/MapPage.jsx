@@ -1,20 +1,21 @@
 import MapView from '../components/MapView.jsx'
-import { DataModeBadge } from '../components/UI.jsx'
-import { useApi } from '../api/client.js'
 
 export default function MapPage() {
-  const health = useApi('/api/health')
   return (
     <main className="page-wrap">
       <section className="page-heading">
         <div>
-          <div className="eyebrow">KORANGI CREEK · KARACHI</div>
-          <h1>Map comparison</h1>
-          <p>AOI outline and optional processed overlays.</p>
+          <div className="eyebrow">SPATIAL VIEWER · KORANGI CREEK</div>
+          <h1>Map layers &amp; tide comparison</h1>
+          <p>
+            Inspect mapped mangrove overlays inside the fixed Korangi Creek study area. Choose two dates
+            to verify whether their tide levels are close enough (≤ 0.50 m difference) for a valid comparison.
+          </p>
         </div>
-        <DataModeBadge mode={health.data?.data_mode} />
       </section>
-      <MapView />
+      <section className="content-card map-page-card">
+        <MapView />
+      </section>
     </main>
   )
 }

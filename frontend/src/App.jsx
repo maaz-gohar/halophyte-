@@ -14,44 +14,86 @@ import { DataModeBadge, FieldGuideModal } from './components/UI.jsx'
 import './App.css'
 import './pages.css'
 
-function SectionLayout({ children }) {
+function AppShell({ children, health }) {
   const links = [
-    ['Overview', '/'],
-    ['Change alerts', '/alerts'],
-    ['Map layers', '/map'],
-    ['Scene archive', '/scenes'],
-    ['Methodology', '/methodology'],
-    ['Export', '/export'],
-    ['About', '/about'],
-    ['Experimental', '/experimental'],
+    { label: 'Overview', href: '/', desc: 'Summary & trend' },
+    { label: 'Map layers', href: '/map', desc: 'Satellite overlays' },
+    { label: 'Change alerts', href: '/alerts', desc: 'Review queue' },
+    { label: 'Scene archive', href: '/scenes', desc: 'Imagery & tides' },
+    { label: 'Methodology', href: '/methodology', desc: 'Accuracy & limits' },
+    { label: 'Experimental', href: '/experimental', desc: 'Local GeoTIFF tool' },
+    { label: 'Export', href: '/export', desc: 'CSV, GeoJSON & PDF' },
+    { label: 'About', href: '/about', desc: 'Project scope' },
   ]
+  const mode = health.data?.data_mode
   return (
-    <div className="section-shell">
-      <aside className="section-sidebar">
-        <NavLink className="section-brand" to="/" aria-label="Halophyte overview">
-          halophyte<span>.</span>
+    <div className="app-shell">
+      <aside className="app-sidebar">
+        <NavLink className="app-brand" to="/" aria-label="Halophyte overview">
+          <span className="brand-mark" aria-hidden="true">
+            <span /><span /><span />
+          </span>
+          <span className="brand-name">halophyte<span>.</span></span>
         </NavLink>
-        <div className="section-workspace">
+
+        <div className="app-workspace">
+          <span className="workspace-kicker">STUDY AREA</span>
           <strong>Korangi Creek</strong>
-          <small>Karachi, Pakistan</small>
+          <small>Karachi, Pakistan · Fixed AOI</small>
         </div>
-        <nav aria-label="Primary sections">
-          {links.map(([label, href]) => (
+
+        <nav className="app-nav" aria-label="Primary sections">
+          {links.map((item) => (
             <NavLink
-              key={href}
-              to={href}
-              end={href === '/'}
-              className={({ isActive }) => `section-nav-link ${isActive ? 'active' : ''}`}
+              key={item.href}
+              to={item.href}
+              end={item.href === '/'}
+              className={({ isActive }) => `app-nav-link ${isActive ? 'active' : ''}`}
             >
-              {label}
+              <span className="nav-label">{item.label}</span>
+              <span className="nav-desc">{item.desc}</span>
             </NavLink>
           ))}
         </nav>
-        <button className="sidebar-guide" type="button" onClick={() => window.dispatchEvent(new CustomEvent('open-field-guide'))}>
-          Field guide
-        </button>
+
+        <div className="sidebar-footer">
+          <button
+            className="sidebar-guide-btn"
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent('open-field-guide'))}
+          >
+            Field verification checklist
+          </button>
+          <p className="sidebar-disclaimer">
+            Research decision-support pilot. Verify satellite flags in the field.
+          </p>
+        </div>
       </aside>
-      <main className="section-main">{children}</main>
+
+      <div className="app-body">
+        <header className="app-topbar" aria-label="Application status">
+          <div className="topbar-left">
+            <span className="topbar-aoi">Korangi Creek · Sentinel-2 (10 m)</span>
+          </div>
+          <div className="topbar-right">
+            {health.loading ? (
+              <span className="data-badge">Checking API…</span>
+            ) : health.error ? (
+              <span className="data-badge error-badge">API unavailable</span>
+            ) : (
+              <DataModeBadge mode={mode} inline />
+            )}
+          </div>
+        </header>
+
+        {mode === 'demo' && (
+          <div className="demo-banner top-demo-banner" role="status">
+            Demo data active — rows are synthetic and not processed satellite observations.
+          </div>
+        )}
+
+        <div className="app-content">{children}</div>
+      </div>
     </div>
   )
 }
@@ -69,27 +111,19 @@ export default function App() {
   return (
     <BrowserRouter>
       {guideOpen && <FieldGuideModal onClose={() => setGuideOpen(false)} />}
-      <header className="global-header" aria-label="Application status">
-        {health.loading ? (
-          <span className="data-badge">Checking data status</span>
-        ) : health.error ? (
-          <span className="data-badge error-badge">API unavailable</span>
-        ) : (
-          <DataModeBadge mode={health.data?.data_mode} />
-        )}
-        <span className="fixed-aoi-label">Korangi Creek, fixed AOI</span>
-      </header>
-      <Routes>
-        <Route path="/" element={<Overview />} />
-        <Route path="/map" element={<SectionLayout><MapPage /></SectionLayout>} />
-        <Route path="/alerts" element={<SectionLayout><AlertsPage /></SectionLayout>} />
-        <Route path="/alerts/:id" element={<SectionLayout><AlertDetailPage /></SectionLayout>} />
-        <Route path="/scenes" element={<SectionLayout><ScenesPage /></SectionLayout>} />
-        <Route path="/methodology" element={<SectionLayout><MethodologyPage /></SectionLayout>} />
-        <Route path="/export" element={<SectionLayout><ExportPage /></SectionLayout>} />
-        <Route path="/about" element={<SectionLayout><AboutPage /></SectionLayout>} />
-        <Route path="/experimental" element={<SectionLayout><ExperimentalPage /></SectionLayout>} />
-      </Routes>
+      <AppShell health={health}>
+        <Routes>
+          <Route path="/" element={<Overview />} />
+          <Route path="/map" element={<MapPage />} />
+          <Route path="/alerts" element={<AlertsPage />} />
+          <Route path="/alerts/:id" element={<AlertDetailPage />} />
+          <Route path="/scenes" element={<ScenesPage />} />
+          <Route path="/methodology" element={<MethodologyPage />} />
+          <Route path="/export" element={<ExportPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/experimental" element={<ExperimentalPage />} />
+        </Routes>
+      </AppShell>
     </BrowserRouter>
   )
 }
